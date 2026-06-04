@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>황이찬 - 오답 피드백</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --card: #ffffff;
+    --border: #e8e5e0;
+    --text: #37352f;
+    --text-muted: #787774;
+    --accent: #2f80ed;
+    --accent-light: #ebf3fd;
+    --hint-bg: #fffbeb;
+    --hint-border: #f6c90e;
+    --toggle-bg: #f1f0ef;
+    --toggle-hover: #e8e6e3;
+    --correct: #0f7b6c;
+    --wrong: #e03e3e;
+    --tag-q: #e8f0fb;
+    --tag-q-text: #2b5fad;
+    --code-bg: #f1f0ef;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 40px 20px 80px;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .page-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .page-header .meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* 문제 카드 */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-tag {
+    background: var(--tag-q);
+    color: var(--tag-q-text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .question-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .question-body {
+    padding: 18px 22px;
+  }
+
+  .question-text {
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .given-sentence {
+    background: var(--toggle-bg);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-style: italic;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: #555;
+  }
+
+  .options {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .options li {
+    font-size: 14px;
+    color: var(--text);
+    padding: 4px 0;
+    display: flex;
+    gap: 6px;
+  }
+
+  .options li .num {
+    color: var(--text-muted);
+    min-width: 18px;
+  }
+
+  /* 번역 화살표 */
+  .translation {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .blank-line {
+    display: inline-block;
+    border-bottom: 1.5px solid var(--text);
+    width: 120px;
+    margin: 0 4px;
+  }
+
+  /* 개념 힌트 */
+  .hint-box {
+    margin: 0 22px 16px;
+    background: var(--hint-bg);
+    border: 1px solid #f0e08a;
+    border-left: 4px solid var(--hint-border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+
+  .hint-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #b7960a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hint-label::before {
+    content: '💡';
+    font-size: 13px;
+  }
+
+  .hint-content {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #5a4a00;
+  }
+
+  .hint-content p {
+    margin-bottom: 8px;
+  }
+
+  .hint-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,0,0,0.07);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12.5px;
+    color: #c0392b;
+  }
+
+  strong {
+    font-weight: 700;
+    color: inherit;
+  }
+
+  /* 토글 */
+  .toggle-section {
+    margin: 0 22px 14px;
+  }
+
+  .toggle-btn {
+    width: 100%;
+    background: var(--toggle-bg);
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+
+  .toggle-btn:hover {
+    background: var(--toggle-hover);
+  }
+
+  .toggle-arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .toggle-btn.open .toggle-arrow {
+    transform: rotate(90deg);
+  }
+
+  .toggle-content {
+    display: none;
+    padding: 14px 14px 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .toggle-content.visible {
+    display: block;
+  }
+
+  /* 상세 해설 아이템 */
+  .detail-item {
+    display: flex;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .detail-item:last-child {
+    border-bottom: none;
+  }
+
+  .detail-num {
+    min-width: 22px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-top: 1px;
+  }
+
+  .detail-text {
+    flex: 1;
+    color: var(--text);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .badge-ok {
+    background: #d4f1ec;
+    color: var(--correct);
+  }
+
+  .badge-x {
+    background: #fde8e8;
+    color: var(--wrong);
+  }
+
+  /* 답 확인 */
+  .answer-content {
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+    background: #f8f9ff;
+    border: 1px solid #dce3f5;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .answer-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2b5fad;
+    margin-bottom: 4px;
+  }
+
+  .answer-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--correct);
+  }
+
+  /* 서술형 */
+  .note-item {
+    font-size: 14px;
+    color: var(--text);
+    padding: 5px 0;
+    line-height: 1.7;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .note-item:last-child { border-bottom: none; }
+
+  /* 총정리 테이블 */
+  .summary-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-top: 8px;
+  }
+
+  .summary-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    background: var(--toggle-bg);
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+
+  td code { font-size: 12px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 32px 0 12px;
+    padding-left: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <h1>📝 황이찬 — 오답 피드백</h1>
+    <div class="meta">
+      <span>📚 Chapter 10 문장의 구조</span>
+      <span>📅 2026.06.04</span>
+    </div>
+  </div>
+
+  <div class="section-title" style="font-size:16px; color:var(--text); margin-bottom:20px;">📘 내신대비 실전문제 — 3번 모두 틀린 문제 · 8문항</div>
+
+  <!-- Q.09 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.09</span>
+      <span class="question-title">다음 중 어법상 틀린 것은?</span>
+    </div>
+    <div class="question-body">
+      <ul class="options">
+        <li><span class="num">①</span> Grandpa told a scary story to me.</li>
+        <li><span class="num">②</span> Did you hear the dog barking?</li>
+        <li><span class="num">③</span> The chef made the guests for salad.</li>
+        <li><span class="num">④</span> The guide advised me to visit the gallery.</li>
+        <li><span class="num">⑤</span> The boss let them work in the evening.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>make</code>는 <strong>사역동사</strong>와 <strong>수여동사</strong> 두 가지로 쓰일 수 있다. 사역동사로 쓰이면 「주어+make+목적어+동사원형」, 수여동사(4형식)로 쓰이면 「주어+make+간접목적어+직접목적어」 구조가 된다.</p>
+        <p>어느 구조에서도 <code>make + 목적어 + for + 명사</code> 형태는 존재하지 않는다. 전치사 <code>for</code>를 쓰고 싶다면 3형식으로 전환한 「주어+make+직접목적어+for+간접목적어」 순서여야 한다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>tell</code>의 4형식을 3형식으로 전환한 표현. <code>tell</code>은 to그룹 동사이므로 <code>to me</code> <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text">지각동사 <code>hear</code> + 목적어 + 현재분사. 개가 짖고 있는 진행 장면을 들었다는 의미 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>make</code>의 어떤 형식에도 맞지 않는 잘못된 구조. "손님들에게 샐러드를 만들어줬다"라면 <code>made the guests salad</code>(4형식) 또는 <code>made salad for the guests</code>(3형식)으로 써야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>advise</code>는 5형식 일반동사로 목적격보어에 to부정사를 쓴다 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>let</code>은 사역동사로 목적격보어에 동사원형을 쓴다 <span class="badge badge-ok">✓ 맞음</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">③</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.10 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.10</span>
+      <span class="question-title">다음 주어진 문장과 형식이 같은 것을 고르시오.</span>
+    </div>
+    <div class="question-body">
+      <div class="given-sentence">The girl is my cousin.</div>
+      <ul class="options">
+        <li><span class="num">①</span> They feel really sad.</li>
+        <li><span class="num">②</span> There are some people in the hall.</li>
+        <li><span class="num">③</span> We had lunch an hour ago.</li>
+        <li><span class="num">④</span> He bought me a pair of gloves.</li>
+        <li><span class="num">⑤</span> I called her name loudly.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p>주어진 문장은 「주어 + be동사 + 주격보어」의 <strong>2형식 문장</strong>이다. 2형식의 핵심은 동사 뒤에 오는 말이 목적어가 아니라 <strong>주어를 설명하는 보어</strong>라는 점이다. "The girl = my cousin"처럼 등호 관계가 성립한다.</p>
+        <p>be동사 외에도 감각동사(<code>look, feel, seem, smell, sound</code>)가 2형식으로 자주 쓰이므로, 각 문장의 동사가 어떤 형식을 취하는지 먼저 확인하는 습관을 들이자.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>feel</code>은 감각동사, <code>sad</code>는 주격보어(형용사). 「주어+동사+보어」의 <strong>2형식</strong> <span class="badge badge-ok">✓ 정답</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text"><code>There are ~</code> 구조로 "~이 있다"는 의미. 주어+동사만으로 이루어진 <strong>1형식</strong> <span class="badge badge-x">✗ 다른 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>had</code>의 목적어가 <code>lunch</code>인 <strong>3형식</strong> <span class="badge badge-x">✗ 다른 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text">간접목적어(me) + 직접목적어(a pair of gloves)가 있는 <strong>4형식</strong> <span class="badge badge-x">✗ 다른 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text">목적어(her name) + 부사(loudly)가 있는 <strong>3형식</strong> <span class="badge badge-x">✗ 다른 형식</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">①</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.13 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.13</span>
+      <span class="question-title">다음 우리말을 영어로 옮길 때 빈칸에 알맞은 것은?</span>
+    </div>
+    <div class="question-body">
+      <div class="translation">나는 해마다 내 조카에게 선물을 보낸다.<br>→ I send <span class="blank-line"></span> every year.</div>
+      <ul class="options">
+        <li><span class="num">①</span> my nephew a gift</li>
+        <li><span class="num">②</span> to my nephew a gift</li>
+        <li><span class="num">③</span> a gift my nephew</li>
+        <li><span class="num">④</span> a gift of my nephew</li>
+        <li><span class="num">⑤</span> my nephew of a gift</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>send</code>는 <strong>수여동사(4형식 동사)</strong>로, 4형식에서는 반드시 <strong>간접목적어(사람) → 직접목적어(사물)</strong> 순서로 써야 한다.</p>
+        <p>3형식으로 전환할 때는 직접목적어를 앞으로 보내고 간접목적어 앞에 전치사를 붙인다. <code>send</code>처럼 "전달"의 의미를 가진 동사들(<code>give, bring, show, tell, teach</code>)은 전치사 <code>to</code>를 쓰고, "제공"의 의미를 가진 동사들(<code>buy, make, cook, get, build</code>)은 전치사 <code>for</code>를 쓴다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text">간접목적어(my nephew) + 직접목적어(a gift). 올바른 4형식 어순 <span class="badge badge-ok">✓ 정답</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text">전치사 <code>to</code>를 쓴다면 3형식 전환이므로 <code>a gift to my nephew</code> 순서여야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text">직접목적어를 먼저 쓰는 어순은 4형식에서 불가. 사물 다음에 사람이 오면 안 된다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>of</code>는 <code>ask</code> 동사에서만 쓰이는 전치사. <code>send</code>에는 사용 불가 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text">간접목적어 뒤에 <code>of</code>를 붙이는 구조는 존재하지 않는다 <span class="badge badge-x">✗ 틀림</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">①</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.15 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.15</span>
+      <span class="question-title">다음 빈칸에 들어갈 수 없는 것을 모두 고르시오.</span>
+    </div>
+    <div class="question-body">
+      <div class="given-sentence">His novel made them ________.</div>
+      <ul class="options">
+        <li><span class="num">①</span> cry &nbsp;&nbsp; ② sad &nbsp;&nbsp; ③ happily &nbsp;&nbsp; ④ to laugh &nbsp;&nbsp; ⑤ impressed</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>make</code>가 <strong>사역동사</strong>로 쓰인 5형식 문장에서 목적격보어 자리에는 <strong>동사원형</strong> 또는 <strong>형용사</strong>만 올 수 있다.</p>
+        <p><strong>부사</strong>는 보어 자리에 절대 올 수 없고, <strong>to부정사</strong>도 사역동사의 목적격보어로는 쓸 수 없다. <code>make</code>와 달리 <code>want, order, ask</code> 같은 일반동사는 목적격보어에 to부정사를 쓰므로 두 그룹을 명확히 구분해야 한다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text">동사원형. 사역동사의 목적격보어로 사용 가능. "그의 소설이 그들을 울게 만들었다" <span class="badge badge-ok">✓ 가능</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text">형용사. 목적격보어로 사용 가능. "그의 소설이 그들을 슬프게 만들었다" <span class="badge badge-ok">✓ 가능</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><strong>부사</strong>. 보어 자리에 부사는 절대 올 수 없다. <code>happy</code>(형용사)라면 가능 <span class="badge badge-x">✗ 불가</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><strong>to부정사</strong>. 사역동사 <code>make</code>의 목적격보어로 to부정사는 불가. <code>laugh</code>(동사원형)라면 가능 <span class="badge badge-x">✗ 불가</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text">과거분사로 형용사 역할. 목적격보어로 사용 가능. "그의 소설이 그들을 감동시켰다" <span class="badge badge-ok">✓ 가능</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답 (들어갈 수 없는 것)</div>
+        <div class="answer-val">③ happily, ④ to laugh</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.25 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.25</span>
+      <span class="question-title">다음 중 밑줄 친 부분이 바르게 쓰인 것은?</span>
+    </div>
+    <div class="question-body">
+      <ul class="options">
+        <li><span class="num">①</span> I was <u>confidently</u>.</li>
+        <li><span class="num">②</span> She looks like very <u>active</u>.</li>
+        <li><span class="num">③</span> James seems <u>famously</u>.</li>
+        <li><span class="num">④</span> The coffee smells <u>sweet</u>.</li>
+        <li><span class="num">⑤</span> Your voice sounds <u>strangely</u>.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>look, seem, smell, sound, feel, taste</code> 같은 <strong>감각동사·연결동사</strong>는 2형식 동사로, 뒤에 오는 보어 자리에 반드시 <strong>형용사</strong>가 와야 한다.</p>
+        <p>이 동사들은 주어의 상태를 설명하므로, 동사를 꾸미는 <strong>부사</strong>가 아니라 <strong>주어를 설명하는 형용사</strong>가 보어로 온다. <code>-ly</code>로 끝나는 단어가 보어 자리에 오면 틀린 것이라고 바로 의심해보자.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><strong>부사</strong>. <code>was</code> 뒤 보어 자리이므로 형용사 <code>confident</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text"><code>look like</code> 뒤에는 명사가 온다. 형용사를 쓰려면 <code>like</code> 없이 <code>looks very active</code>로 써야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><strong>부사</strong>. <code>seem</code> 뒤 보어 자리이므로 형용사 <code>famous</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><strong>형용사</strong>. <code>smells</code> 뒤 보어 자리에 올바르게 쓰인 형용사. "커피가 달콤한 냄새가 난다" <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><strong>부사</strong>. <code>sound</code> 뒤 보어 자리이므로 형용사 <code>strange</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">④</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.31 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.31</span>
+      <span class="question-title">조건에 맞게 문장을 완성하시오.</span>
+    </div>
+    <div class="question-body">
+      <div class="translation">우리는 그가 연설하고 있는 것을 들었다.</div>
+      <div style="margin:10px 0; font-size:13.5px; color:var(--text-muted); line-height:1.8;">
+        <strong>조건</strong><br>
+        1. hear, him, give a speech를 활용하시오.<br>
+        2. 그의 동작이 진행 중임을 강조하시오.
+      </div>
+      <div style="font-size:14px; color:var(--text);">→ <span class="blank-line" style="width:240px;"></span></div>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p>지각동사(<code>hear, see, watch, feel, notice</code>) 뒤에는 목적격보어로 <strong>동사원형</strong> 또는 <strong>현재분사(-ing)</strong>를 쓸 수 있다.</p>
+        <p><strong>동사원형</strong>은 동작의 처음부터 끝까지 완료된 전체를 인식했을 때, <strong>현재분사</strong>는 동작이 진행 중인 장면을 인식했을 때 쓴다. 조건에서 "진행 중임을 강조"하라고 했으므로 현재분사 형태가 정답이다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="note-item">We heard him <strong>give</strong> a speech. → 동사원형. 연설 전체를 처음부터 끝까지 다 들었다는 의미. (진행 강조 아님)</div>
+        <div class="note-item">We heard him <strong>giving</strong> a speech. → 현재분사. 연설하고 있는 도중의 장면을 들었다는 의미. (진행 강조) ✅</div>
+        <div class="note-item">※ 조건 2에서 "진행 중임을 강조"하라고 명시했으므로 반드시 <code>-ing</code> 형태인 <code>giving</code>을 써야 한다.</div>
+        <div class="note-item">※ <code>give</code>를 그대로 쓰거나 <code>given</code>(과거분사)으로 쓰면 오답 처리된다.</div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">We heard him giving a speech.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.32 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.32</span>
+      <span class="question-title">다음 문장의 전환이 바르지 않은 것은?</span>
+    </div>
+    <div class="question-body">
+      <ul class="options">
+        <li><span class="num">①</span> The boy brought us his camera. → The boy brought his camera for us.</li>
+        <li><span class="num">②</span> Dad built me a sandcastle. → Dad built a sandcastle for me.</li>
+        <li><span class="num">③</span> She never gives me a birthday present. → She never gives a birthday present to me.</li>
+        <li><span class="num">④</span> He often asks me a favor. → He often asks a favor of me.</li>
+        <li><span class="num">⑤</span> I showed her the way to the bus stop. → I showed the way to the bus stop to her.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p>4형식을 3형식으로 전환할 때 어떤 전치사를 쓰는지는 <strong>동사의 종류</strong>에 따라 달라진다.</p>
+        <p><code>to</code> 그룹: <code>give, bring, send, show, tell, teach, lend</code> (전달의 의미)<br>
+        <code>for</code> 그룹: <code>buy, make, cook, get, build</code> (제공·혜택의 의미)<br>
+        <code>of</code> 그룹: <code>ask</code></p>
+        <p><code>bring</code>은 "가져오다"는 <strong>전달</strong>의 동사이므로 반드시 <code>to</code>를 써야 한다. <code>bring</code>과 <code>buy</code>를 헷갈리는 경우가 많으니 특히 주의하자.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>bring</code>은 to그룹 동사이므로 <code>for</code> 대신 <code>to</code>를 써야 한다. 올바른 전환: <code>brought his camera to us</code> <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text"><code>build</code>는 for그룹 동사이므로 <code>for</code> 사용 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>give</code>는 to그룹 동사이므로 <code>to</code> 사용 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>ask</code>는 of그룹 동사이므로 <code>of</code> 사용 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>show</code>는 to그룹 동사이므로 <code>to</code> 사용 <span class="badge badge-ok">✓ 맞음</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">①</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.34 -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.34</span>
+      <span class="question-title">다음 우리말을 영어로 옮긴 것 중 바르지 않은 것은?</span>
+    </div>
+    <div class="question-body">
+      <ul class="options">
+        <li><span class="num">①</span> 그는 그에게 쉬운 질문을 했다. → She asked an easy question of him.</li>
+        <li><span class="num">②</span> 나는 내 심장이 뛰고 있는 것을 느낀다. → I feel my heart beating.</li>
+        <li><span class="num">③</span> 그들은 나에게 문을 잠그라고 명령했다. → They ordered me lock the doors.</li>
+        <li><span class="num">④</span> Nina가 나에게 메시지를 남겼다. → Nina left me a message.</li>
+        <li><span class="num">⑤</span> 새의 지저귐이 사랑스럽게 들린다. → The birdsong sounds lovely.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p>5형식 동사의 목적격보어 자리에 동사원형을 쓸 수 있는 것은 <strong>사역동사(make, have, let)</strong>와 <strong>지각동사(see, hear, feel 등)</strong> 뿐이다.</p>
+        <p><code>order</code>는 일반동사이므로 목적격보어에 반드시 <strong>to부정사</strong>를 써야 한다. <code>want, ask, tell, advise, expect, allow</code> 등도 같은 그룹이다. 사역동사와 일반동사의 차이를 확실히 구분하는 것이 이 단원의 핵심이다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>ask</code>의 3형식 전환. <code>ask</code>는 of그룹 동사이므로 <code>of</code> 사용 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text">지각동사 <code>feel</code> + 목적어 + 현재분사. 심장이 뛰고 있는 진행 장면을 느낀다는 의미 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>order</code>는 일반동사이므로 목적격보어에 동사원형 불가. <code>to lock</code>으로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>leave</code>의 4형식. 간접목적어(me) + 직접목적어(a message) 어순 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text">감각동사 <code>sound</code> + 형용사 보어 <code>lovely</code>. 올바른 2형식 구조 <span class="badge badge-ok">✓ 맞음</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">③</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLUS 섹션 구분 -->
+  <div style="margin: 48px 0 24px; padding-top: 40px; border-top: 2px solid var(--border);">
+    <div class="section-title" style="font-size:16px; color:var(--text); margin-bottom:20px;">📗 실전문제 PLUS — 3번 모두 틀린 문제 · 6문항</div>
+  </div>
+
+  <!-- Q.03 PLUS -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.03</span>
+      <span class="question-title">빈칸에 들어갈 알맞은 말을 모두 고르시오.</span>
+    </div>
+    <div class="question-body">
+      <div class="given-sentence">The baby sleeps ________.</div>
+      <ul class="options">
+        <li><span class="num">①</span> deep</li>
+        <li><span class="num">②</span> his mom</li>
+        <li><span class="num">③</span> quiet</li>
+        <li><span class="num">④</span> peacefully</li>
+        <li><span class="num">⑤</span> in the living room</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>sleep</code>은 <strong>1형식 동사</strong>로 「주어+동사」만으로 문장이 완성된다. 1형식 동사 뒤에는 목적어나 보어가 오지 않고, <strong>부사(구)</strong>만 올 수 있다.</p>
+        <p>따라서 빈칸에는 동사 <code>sleep</code>을 꾸며주는 <strong>부사</strong> 또는 <strong>부사구</strong>만 가능하다. 명사나 형용사는 올 수 없다. 보기 중 부사 역할을 하는 것과 명사/형용사 역할을 하는 것을 구분하는 것이 핵심이다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>deep</code>은 부사로도 쓰여 "깊이"라는 의미. 1형식 동사 뒤 부사로 사용 가능 <span class="badge badge-ok">✓ 가능</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text"><code>his mom</code>은 명사구. 1형식 문장에서 목적어 자리는 없으므로 불가 <span class="badge badge-x">✗ 불가</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>quiet</code>은 형용사. 1형식 문장에서 보어 자리는 없으므로 불가 <span class="badge badge-x">✗ 불가</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>peacefully</code>는 부사(-ly). 동사를 꾸며주는 부사로 사용 가능 <span class="badge badge-ok">✓ 가능</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>in the living room</code>은 부사구(전치사+명사). 장소를 나타내는 부사구로 사용 가능 <span class="badge badge-ok">✓ 가능</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답 (알맞은 것 모두)</div>
+        <div class="answer-val">④ peacefully, ⑤ in the living room</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.15 PLUS -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.15</span>
+      <span class="question-title">다음 중 어법상 올바른 것은?</span>
+    </div>
+    <div class="question-body">
+      <ul class="options">
+        <li><span class="num">①</span> Does the girl look like busy?</li>
+        <li><span class="num">②</span> These flowers smell sweetly.</li>
+        <li><span class="num">③</span> The pajamas feel comfortable.</li>
+        <li><span class="num">④</span> This chocolate tasted bitterly.</li>
+        <li><span class="num">⑤</span> The violin sounds well.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>look, smell, feel, taste, sound</code> 같은 <strong>감각동사</strong>는 2형식 동사로, 뒤에 오는 보어 자리에 반드시 <strong>형용사</strong>가 와야 한다. <code>-ly</code>로 끝나는 부사는 보어 자리에 올 수 없다.</p>
+        <p>또한 <code>look like</code> 뒤에는 <strong>명사</strong>가 오고, <code>look</code> 단독으로 쓸 때 뒤에 형용사 보어가 온다. 이 두 구조를 혼동하지 않도록 주의하자.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>look like</code> 뒤에는 명사가 온다. 형용사 <code>busy</code>를 쓰려면 <code>look like</code>가 아니라 <code>look</code> 단독으로 써야 한다. → <code>Does the girl look busy?</code> <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text"><code>sweetly</code>는 부사. 감각동사 <code>smell</code> 뒤 보어 자리이므로 형용사 <code>sweet</code>으로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>comfortable</code>은 형용사. 감각동사 <code>feel</code> 뒤 보어 자리에 올바르게 쓰인 형용사 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>bitterly</code>는 부사. 감각동사 <code>taste</code> 뒤 보어 자리이므로 형용사 <code>bitter</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>well</code>은 부사(또는 형용사로 "건강한"). 여기서는 부사로 쓰여 보어 자리에 부적절. <code>good</code>(형용사)으로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">③</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.21 PLUS -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.21</span>
+      <span class="question-title">다음 우리말을 영어로 바르게 옮긴 것을 고르시오.</span>
+    </div>
+    <div class="question-body">
+      <div class="given-sentence">그 남자는 친절하고 친근해 보인다.</div>
+      <ul class="options">
+        <li><span class="num">①</span> The man seems kind and friendly.</li>
+        <li><span class="num">②</span> The man seems kind and friend.</li>
+        <li><span class="num">③</span> The man seems kindly and friendly.</li>
+        <li><span class="num">④</span> The man looks like kind and friendly.</li>
+        <li><span class="num">⑤</span> The man looks like kindly and friendlily.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>seem</code>은 2형식 연결동사로, 뒤에 오는 보어 자리에 <strong>형용사</strong>가 와야 한다. "친절한"은 형용사 <code>kind</code>, "친근한"은 형용사 <code>friendly</code>이므로 두 형용사를 <code>and</code>로 연결하면 된다.</p>
+        <p>또한 <code>look like</code> 뒤에는 <strong>명사</strong>가 오므로, 형용사 보어를 쓸 때는 <code>look like</code>가 아니라 <code>seem</code> 또는 <code>look</code> 단독을 써야 한다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text"><code>seem</code> + 형용사 보어 <code>kind and friendly</code>. 두 형용사 모두 올바르게 쓰임 <span class="badge badge-ok">✓ 정답</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text"><code>friend</code>는 명사. 보어 자리에는 형용사가 와야 하므로 <code>friendly</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>kindly</code>는 부사. 보어 자리에 부사는 올 수 없으므로 형용사 <code>kind</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>look like</code> 뒤에는 명사가 온다. 형용사를 보어로 쓸 때는 <code>look</code> 단독으로 써야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>look like</code> 구조도 잘못됐고, <code>kindly, friendlily</code> 모두 부사이므로 이중으로 틀렸다 <span class="badge badge-x">✗ 틀림</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">①</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.23 PLUS -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.23</span>
+      <span class="question-title">다음 중 주어진 문장과 형식이 다른 것은?</span>
+    </div>
+    <div class="question-body">
+      <div class="given-sentence">The tornado moves very quickly.</div>
+      <ul class="options">
+        <li><span class="num">①</span> The birds can sing.</li>
+        <li><span class="num">②</span> The sun rises in the east.</li>
+        <li><span class="num">③</span> The leaves turn yellow.</li>
+        <li><span class="num">④</span> Sam and Anna study together.</li>
+        <li><span class="num">⑤</span> There are many cars on the street.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p>주어진 문장 "The tornado moves very quickly."는 「주어+동사+부사」로 이루어진 <strong>1형식 문장</strong>이다. 1형식은 주어와 동사만으로 의미가 완성되고, 부사(구)가 추가될 수 있다.</p>
+        <p>각 보기 문장의 동사 뒤에 오는 성분이 <strong>부사(구)</strong>인지 <strong>보어(형용사/명사)</strong>인지를 구분하는 것이 핵심이다. 보어가 있으면 2형식, 없으면 1형식이다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text">「주어(The birds)+조동사(can)+동사(sing)」. 부사 없이 주어+동사만으로 완성된 <strong>1형식</strong> <span class="badge badge-ok">✓ 같은 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text">「주어+동사+부사구(in the east)」. 부사구가 동사를 꾸미는 <strong>1형식</strong> <span class="badge badge-ok">✓ 같은 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>turn</code>은 연결동사로 뒤에 형용사 보어 <code>yellow</code>가 온다. 「주어+동사+보어」의 <strong>2형식</strong> <span class="badge badge-x">✗ 다른 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text">「주어+동사+부사(together)」. 부사가 동사를 꾸미는 <strong>1형식</strong> <span class="badge badge-ok">✓ 같은 형식</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>There are ~</code> 구조로 "~이 있다"는 의미의 <strong>1형식</strong> <span class="badge badge-ok">✓ 같은 형식</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">③</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.28 PLUS -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.28</span>
+      <span class="question-title">다음 중 어법상 틀린 것을 고르시오.</span>
+    </div>
+    <div class="question-body">
+      <ul class="options">
+        <li><span class="num">①</span> I heard a dog barking.</li>
+        <li><span class="num">②</span> The yogurt smells sour.</li>
+        <li><span class="num">③</span> The chef cooked them steak.</li>
+        <li><span class="num">④</span> Your smile makes me happily.</li>
+        <li><span class="num">⑤</span> His boss advised him to get some rest.</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p><code>make</code>가 5형식 사역동사로 쓰일 때 목적격보어 자리에는 <strong>형용사</strong> 또는 <strong>동사원형</strong>만 올 수 있다. <strong>부사</strong>는 목적격보어 자리에 절대 올 수 없다.</p>
+        <p>"당신의 미소가 나를 행복하게 만든다"에서 "행복하게"는 목적어 <code>me</code>의 상태를 설명하는 보어이므로 반드시 형용사 <code>happy</code>를 써야 한다. 부사 <code>happily</code>와 형용사 <code>happy</code>를 혼동하지 않도록 주의하자.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">①</span><span class="detail-text">지각동사 <code>hear</code> + 목적어(a dog) + 현재분사(barking). 개가 짖는 진행 장면을 들었다는 의미. 올바른 5형식 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">②</span><span class="detail-text">감각동사 <code>smell</code> + 형용사 보어 <code>sour</code>. 올바른 2형식 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">③</span><span class="detail-text"><code>cook</code>의 4형식. 간접목적어(them) + 직접목적어(steak). 올바른 어순 <span class="badge badge-ok">✓ 맞음</span></span></div>
+        <div class="detail-item"><span class="detail-num">④</span><span class="detail-text"><code>happily</code>는 부사. 5형식 목적격보어 자리에 부사는 올 수 없다. 형용사 <code>happy</code>로 고쳐야 한다 <span class="badge badge-x">✗ 틀림</span></span></div>
+        <div class="detail-item"><span class="detail-num">⑤</span><span class="detail-text"><code>advise</code>는 5형식 일반동사로 목적격보어에 to부정사를 쓴다. <code>advised him to get</code> 올바른 구조 <span class="badge badge-ok">✓ 맞음</span></span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">④</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q.35 PLUS -->
+  <div class="question-card">
+    <div class="question-header">
+      <span class="q-tag">Q.35</span>
+      <span class="question-title">다음 중 문장의 형식이 같은 것끼리 묶인 것은?</span>
+    </div>
+    <div class="question-body">
+      <ul class="options" style="margin-bottom:12px;">
+        <li><span class="num">ⓐ</span> I'm very excited today.</li>
+        <li><span class="num">ⓑ</span> Kelly asked me my name.</li>
+        <li><span class="num">ⓒ</span> We watched a live concert online.</li>
+        <li><span class="num">ⓓ</span> She will be the winner of the race.</li>
+        <li><span class="num">ⓔ</span> I saw someone play the guitar.</li>
+        <li><span class="num">ⓕ</span> There are many stars in the night sky.</li>
+      </ul>
+      <ul class="options">
+        <li><span class="num">①</span> ⓐ, ⓓ &nbsp;&nbsp; ② ⓐ, ⓕ &nbsp;&nbsp; ③ ⓑ, ⓒ &nbsp;&nbsp; ④ ⓒ, ⓔ &nbsp;&nbsp; ⑤ ⓓ, ⓕ</li>
+      </ul>
+    </div>
+    <div class="hint-box">
+      <div class="hint-label">개념 힌트</div>
+      <div class="hint-content">
+        <p>각 문장의 형식을 먼저 파악해야 한다. 핵심은 동사 뒤에 오는 성분이 무엇인지 확인하는 것이다.</p>
+        <p><strong>1형식</strong>: 주어+동사(+부사구) / <strong>2형식</strong>: 주어+동사+보어 / <strong>3형식</strong>: 주어+동사+목적어 / <strong>4형식</strong>: 주어+동사+간접목적어+직접목적어 / <strong>5형식</strong>: 주어+동사+목적어+목적격보어. 형식이 같은 쌍을 찾으려면 모든 문장의 형식을 하나씩 정확히 분류해야 한다.</p>
+      </div>
+    </div>
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggleSection(this)">
+        <span class="toggle-arrow">▶</span> 상세 해설
+      </button>
+      <div class="toggle-content">
+        <div class="detail-item"><span class="detail-num">ⓐ</span><span class="detail-text">「주어+be동사+형용사 보어(excited)」→ <strong>2형식</strong></span></div>
+        <div class="detail-item"><span class="detail-num">ⓑ</span><span class="detail-text">「주어+동사(asked)+간접목적어(me)+직접목적어(my name)」→ <strong>4형식</strong></span></div>
+        <div class="detail-item"><span class="detail-num">ⓒ</span><span class="detail-text">「주어+동사(watched)+목적어(a live concert)+부사(online)」→ <strong>3형식</strong></span></div>
+        <div class="detail-item"><span class="detail-num">ⓓ</span><span class="detail-text">「주어+be동사+명사 보어(the winner)」→ <strong>2형식</strong></span></div>
+        <div class="detail-item"><span class="detail-num">ⓔ</span><span class="detail-text">「주어+지각동사(saw)+목적어(someone)+동사원형(play)」→ <strong>5형식</strong></span></div>
+        <div class="detail-item"><span class="detail-num">ⓕ</span><span class="detail-text"><code>There are ~</code> 구조 → <strong>1형식</strong></span></div>
+        <div class="detail-item" style="background:#f8fff8;"><span class="detail-num" style="color:var(--correct);">결론</span><span class="detail-text">ⓐ = 2형식, ⓓ = 2형식 → <strong>ⓐ와 ⓓ가 같은 형식</strong> ✅</span></div>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-bottom:18px;">
+      <button class="toggle-btn" onclick="toggleSection(this)" style="background:#f0f4ff; color:#2b5fad;">
+        <span class="toggle-arrow">▶</span> 답 확인
+      </button>
+      <div class="toggle-content answer-content" style="border-color:#dce3f5;">
+        <div class="answer-label">정답</div>
+        <div class="answer-val">① ⓐ, ⓓ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 총정리 -->
+  <div class="section-title">핵심 개념 총정리</div>
+  <div class="summary-section">
+    <div class="summary-header">📌 문장 구조 핵심 규칙</div>
+    <table>
+      <thead>
+        <tr>
+          <th>구조</th>
+          <th>동사 예시</th>
+          <th>목적격보어</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>사역동사 5형식</td><td><code>make, have, let</code></td><td><strong>동사원형</strong></td></tr>
+        <tr><td>일반동사 5형식</td><td><code>order, want, ask, tell, advise</code></td><td><strong>to부정사</strong></td></tr>
+        <tr><td>지각동사 (완료 전체)</td><td><code>see, hear, feel, watch</code></td><td><strong>동사원형</strong></td></tr>
+        <tr><td>지각동사 (진행 강조)</td><td><code>see, hear, feel, watch</code></td><td><strong>현재분사(-ing)</strong></td></tr>
+        <tr><td>감각·연결동사 보어</td><td><code>look, seem, smell, sound, feel</code></td><td><strong>형용사</strong> (부사 ✗)</td></tr>
+        <tr><td>4형식→3형식 (to그룹)</td><td><code>give, bring, send, show, tell</code></td><td><strong>to</strong> + 간접목적어</td></tr>
+        <tr><td>4형식→3형식 (for그룹)</td><td><code>buy, make, cook, build, get</code></td><td><strong>for</strong> + 간접목적어</td></tr>
+        <tr><td>4형식→3형식 (of그룹)</td><td><code>ask</code></td><td><strong>of</strong> + 간접목적어</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  function toggleSection(btn) {
+    btn.classList.toggle('open');
+    const content = btn.nextElementSibling;
+    content.classList.toggle('visible');
+  }
+</script>
+</body>
+</html>
